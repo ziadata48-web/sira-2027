@@ -42,6 +42,64 @@
       overflow-y: auto;
     }
 
+    /* شاشة العد التنازلي الأولية */
+    #countdown-gate {
+      width: min(440px, 95vw);
+      background: rgba(19, 17, 42, 0.72);
+      border: 1px solid rgba(254, 240, 138, 0.3);
+      backdrop-filter: blur(14px);
+      border-radius: 28px;
+      padding: 36px 22px 30px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(250, 204, 21, 0.12);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    #countdown-gate.fade-out {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+      display: none;
+    }
+
+    .countdown-title {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 6vw, 30px);
+      font-weight: 900;
+      color: #fef9c3;
+      text-shadow: 0 0 20px rgba(254, 240, 138, 0.35);
+    }
+    .countdown-sub {
+      margin: 0 0 24px;
+      font-size: 14.5px;
+      color: #fbcfe8;
+      font-weight: 700;
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .time-box {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(254, 240, 138, 0.28);
+      border-radius: 18px;
+      padding: 14px 6px;
+    }
+    .time-box .num {
+      font-size: clamp(28px, 7.5vw, 38px);
+      font-weight: 900;
+      color: #fef08a;
+      line-height: 1.1;
+    }
+    .time-box .lbl {
+      font-size: 12.5px;
+      color: #fff1f2;
+      margin-top: 4px;
+      font-weight: 700;
+    }
+
+    /* الصفحة الرئيسية اللي بتفتح الساعة 12 */
     .card {
       width: min(475px, 95vw);
       background: rgba(19, 17, 42, 0.74);
@@ -51,6 +109,15 @@
       padding: 24px 20px 22px;
       text-align: center;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(250, 204, 21, 0.08);
+      display: none;
+      opacity: 0;
+      transform: translateY(18px) scale(0.96);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    .card.open { display: block; }
+    .card.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
     }
 
     .year-badge {
@@ -76,49 +143,22 @@
     }
 
     p.sub {
-      margin: 0 0 16px;
+      margin: 0 0 14px;
       font-size: 14.5px;
       line-height: 1.7;
       color: #e2e8f0;
     }
 
-    .countdown {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .time-box {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(254, 240, 138, 0.22);
-      border-radius: 18px;
-      padding: 11px 6px;
-    }
-    .time-box .num {
-      font-size: clamp(24px, 6vw, 32px);
-      font-weight: 900;
-      color: #fef9c3;
-      line-height: 1.1;
-    }
-    .time-box .lbl {
-      font-size: 12px;
-      color: #fbcfe8;
-      margin-top: 4px;
-      font-weight: 700;
-    }
-
     .celebrate-banner {
-      display: none;
-      margin-bottom: 16px;
-      padding: 12px 14px;
+      margin-bottom: 14px;
+      padding: 11px 14px;
       border-radius: 18px;
       background: linear-gradient(135deg, rgba(250, 204, 21, 0.2), rgba(244, 114, 182, 0.22));
       border: 1px solid rgba(254, 240, 138, 0.5);
       color: #fef9c3;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 15.5px;
     }
-    .celebrate-banner.show { display: block; }
 
     .love-letter {
       margin-bottom: 16px;
@@ -215,14 +255,13 @@
   <canvas id="fx"></canvas>
 
   <div class="stage">
-    <div class="card">
+    <!-- 1. شاشة العد التنازلي فقط -->
+    <div id="countdown-gate">
       <div class="year-badge">✨ 2026 ➜ 2027 ✨</div>
-      <h1>كل سنة وإنتي معايا يا سيرا</h1>
-      <p class="sub">
-        خلصت سنة بكل حاجة فيها، وأحلى حاجة باقية معايا داخلة بيها 2027 هي وجودك في حياتي.
-      </p>
+      <h2 class="countdown-title">استني لحد الساعة 12 يا سيرا</h2>
+      <p class="countdown-sub">أول ما العداد يخلص، المفاجأة هتفتح لوحدها 💛</p>
 
-      <div class="countdown" id="countdown">
+      <div class="countdown">
         <div class="time-box">
           <div class="num" id="hrs">00</div>
           <div class="lbl">ساعة</div>
@@ -236,8 +275,17 @@
           <div class="lbl">ثانية</div>
         </div>
       </div>
+    </div>
 
-      <div class="celebrate-banner" id="celebrate-banner">
+    <!-- 2. الصفحة الرئيسية بتفتح الساعة 12 -->
+    <div class="card" id="main-card">
+      <div class="year-badge">✨ 2027 ✨</div>
+      <h1>كل سنة وإنتي معايا يا سيرا</h1>
+      <p class="sub">
+        خلصت سنة بكل حاجة فيها، وأحلى حاجة باقية معايا داخلة بيها 2027 هي وجودك في حياتي.
+      </p>
+
+      <div class="celebrate-banner">
         🎉 أهلاً بـ 2027 وإحنا سوا يا حبيب عيوني 🎉
       </div>
 
@@ -319,7 +367,7 @@
 
       setInterval(function () {
         if (rockets.length < 4) launchRocket();
-      }, 1500);
+      }, 1700);
 
       function loop(now) {
         var t = now / 1000;
@@ -337,112 +385,3 @@
 
         for (var r = rockets.length - 1; r >= 0; r--) {
           var rk = rockets[r];
-          rk.x += rk.vx;
-          rk.y += rk.vy;
-          rk.vy += 0.08;
-          ctx.fillStyle = rk.color;
-          ctx.beginPath();
-          ctx.arc(rk.x, rk.y, 2.5, 0, Math.PI * 2);
-          ctx.fill();
-          if (rk.y <= rk.targetY || rk.vy >= 0) {
-            explode(rk.x, rk.y, 46);
-            rockets.splice(r, 1);
-          }
-        }
-
-        for (var p = particles.length - 1; p >= 0; p--) {
-          var pt = particles[p];
-          pt.x += pt.vx;
-          pt.y += pt.vy;
-          pt.vx *= 0.96;
-          pt.vy = pt.vy * 0.96 + 0.06;
-          pt.life -= pt.decay;
-          if (pt.life <= 0) { particles.splice(p, 1); continue; }
-          ctx.save();
-          ctx.globalAlpha = pt.life;
-          ctx.fillStyle = pt.color;
-          ctx.shadowBlur = 10;
-          ctx.shadowColor = pt.color;
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-
-        requestAnimationFrame(loop);
-      }
-      requestAnimationFrame(loop);
-
-      // نزول الرسالة بنعومة قبل التلات أمنيات
-      setTimeout(function () {
-        document.getElementById('love-letter').classList.add('show');
-      }, 450);
-
-      // العد التنازلي لـ 2027
-      var target = new Date('2027-01-01T00:00:00').getTime();
-      var hrsEl = document.getElementById('hrs');
-      var minsEl = document.getElementById('mins');
-      var secsEl = document.getElementById('secs');
-      var cdEl = document.getElementById('countdown');
-      var bannerEl = document.getElementById('celebrate-banner');
-      var celebratedNewYear = false;
-
-      function pad(n) { return n < 10 ? '0' + n : '' + n; }
-
-      function updateCountdown() {
-        var diff = target - Date.now();
-        if (diff <= 0) {
-          cdEl.style.display = 'none';
-          bannerEl.classList.add('show');
-          if (!celebratedNewYear) {
-            celebratedNewYear = true;
-            for (var i = 0; i < 6; i++) {
-              setTimeout(function () { launchRocket(); }, i * 240);
-            }
-          }
-          return;
-        }
-        var totalSec = Math.floor(diff / 1000);
-        var hLeft = Math.floor(totalSec / 3600);
-        var mLeft = Math.floor((totalSec % 3600) / 60);
-        var sLeft = totalSec % 60;
-        hrsEl.textContent = pad(hLeft);
-        minsEl.textContent = pad(mLeft);
-        secsEl.textContent = pad(sLeft);
-      }
-      updateCountdown();
-      setInterval(updateCountdown, 1000);
-
-      // أمنيات 2027
-      var wishTexts = {
-        '1': 'يا رب ضحكتك تفضل منورة أيامي طول 2027، ومتغيبش عن وشك أبداً 🌸',
-        '2': 'أمنيتي ليكي إن قلبك يرتاح ويفرح بكل حاجة حلوة تستاهليها يا سيرا 🤍',
-        '3': 'وعدي ليكي في السنة الجديدة إني أفضل جنبك، أسمعك أكتر، وأحافظ على زعلك قبل فرحك 💛'
-      };
-      var wishBtns = document.querySelectorAll('.wish-btn');
-      var wishBox = document.getElementById('wish-box');
-      wishBtns.forEach(function (btn) {
-        btn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          wishBtns.forEach(function (b) { b.classList.remove('active'); });
-          btn.classList.add('active');
-          wishBox.textContent = wishTexts[btn.getAttribute('data-wish')];
-          explode(e.clientX || w * 0.5, e.clientY || h * 0.4, 38);
-        });
-      });
-
-      document.getElementById('spark-btn').addEventListener('click', function (e) {
-        e.stopPropagation();
-        for (var i = 0; i < 5; i++) {
-          setTimeout(function () { launchRocket(); }, i * 180);
-        }
-      });
-
-      document.addEventListener('pointerdown', function (e) {
-        if (e.target.closest('button')) return;
-        explode(e.clientX, e.clientY, 44);
-      });
-    })();
-  </script>
-</body>
-</html>
