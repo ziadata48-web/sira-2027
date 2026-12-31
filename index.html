@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 مع سيرا ✨</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(250, 204, 21, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 35%, rgba(244, 114, 182, 0.18), transparent 42%),
+        linear-gradient(180deg, #0b0e26 0%, #171436 55%, #090b1d 100%);
+      color: #fff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    canvas#fx {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .stage {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .card {
+      width: min(475px, 95vw);
+      background: rgba(19, 17, 42, 0.74);
+      border: 1px solid rgba(254, 240, 138, 0.25);
+      backdrop-filter: blur(14px);
+      border-radius: 28px;
+      padding: 24px 20px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(250, 204, 21, 0.08);
+    }
+
+    .year-badge {
+      display: inline-block;
+      padding: 5px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(254, 240, 138, 0.2), rgba(251, 207, 232, 0.16));
+      border: 1px solid rgba(254, 240, 138, 0.45);
+      color: #fef08a;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 6.8vw, 36px);
+      background: linear-gradient(135deg, #fffbeb 0%, #fef08a 45%, #fbcfe8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    p.sub {
+      margin: 0 0 16px;
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: #e2e8f0;
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .time-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(254, 240, 138, 0.22);
+      border-radius: 18px;
+      padding: 11px 6px;
+    }
+    .time-box .num {
+      font-size: clamp(24px, 6vw, 32px);
+      font-weight: 900;
+      color: #fef9c3;
+      line-height: 1.1;
+    }
+    .time-box .lbl {
+      font-size: 12px;
+      color: #fbcfe8;
+      margin-top: 4px;
+      font-weight: 700;
+    }
+
+    .celebrate-banner {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.2), rgba(244, 114, 182, 0.22));
+      border: 1px solid rgba(254, 240, 138, 0.5);
+      color: #fef9c3;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .celebrate-banner.show { display: block; }
+
+    .love-letter {
+      margin-bottom: 16px;
+      padding: 14px 15px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(251, 207, 232, 0.12), rgba(254, 240, 138, 0.1));
+      border: 1px solid rgba(254, 240, 138, 0.34);
+      color: #fff7ed;
+      font-size: 14.5px;
+      line-height: 1.85;
+      font-weight: 700;
+      text-shadow: 0 0 16px rgba(254, 240, 138, 0.22);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .love-letter.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .wishes-title {
+      font-size: 13.5px;
+      color: #fde68a;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .wishes {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .wish-btn {
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(254, 240, 138, 0.3);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff7ed;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .wish-btn.active {
+      background: rgba(254, 240, 138, 0.22);
+      border-color: #fef08a;
+      color: #fef9c3;
+      transform: scale(1.05);
+    }
+
+    .wish-box {
+      min-height: 54px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px dashed rgba(251, 207, 232, 0.35);
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: #fff1f2;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    #spark-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 22px;
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 52%, #f472b6 100%);
+      color: #2e1065;
+      box-shadow: 0 12px 28px rgba(245, 158, 11, 0.35);
+      transition: transform 0.2s ease;
+    }
+    #spark-btn:active { transform: scale(0.97); }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 12px;
+      color: rgba(226, 232, 240, 0.72);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+
+  <div class="stage">
+    <div class="card">
+      <div class="year-badge">✨ 2026 ➜ 2027 ✨</div>
+      <h1>كل سنة وإنتي معايا يا سيرا</h1>
+      <p class="sub">
+        خلصت سنة بكل حاجة فيها، وأحلى حاجة باقية معايا داخلة بيها 2027 هي وجودك في حياتي.
+      </p>
+
+      <div class="countdown" id="countdown">
+        <div class="time-box">
+          <div class="num" id="hrs">00</div>
+          <div class="lbl">ساعة</div>
+        </div>
+        <div class="time-box">
+          <div class="num" id="mins">00</div>
+          <div class="lbl">دقيقة</div>
+        </div>
+        <div class="time-box">
+          <div class="num" id="secs">00</div>
+          <div class="lbl">ثانية</div>
+        </div>
+      </div>
+
+      <div class="celebrate-banner" id="celebrate-banner">
+        🎉 أهلاً بـ 2027 وإحنا سوا يا حبيب عيوني 🎉
+      </div>
+
+      <div class="love-letter" id="love-letter">
+        كل سنه وانتي معايا يا احلي حاجه دخلت حياتي واغلي حاجه في حياتي واجمل انسانه في الدنيا دي كلها وان شاء الله هنفضل مع بعض طول العمر ها طوووول االعمر 💛
+      </div>
+
+      <div class="wishes-title">اختاري أمنية من أمنياتي ليكي في 2027 ✨</div>
+      <div class="wishes">
+        <button class="wish-btn" type="button" data-wish="1">ضحكتك 🌸</button>
+        <button class="wish-btn" type="button" data-wish="2">راحة قلبك 🤍</button>
+        <button class="wish-btn" type="button" data-wish="3">وعدي ليكي 💛</button>
+      </div>
+      <div class="wish-box" id="wish-box">
+        اضغطي على أي أمنية فوق وشوفي كاتبلك إيه 💗
+      </div>
+
+      <button id="spark-btn" type="button">🎆 أطلقي ألعاب نارية لـ 2027</button>
+      <div class="hint">أو اضغطي في أي حتة على الشاشة عشان تطيري شرار ذهبي ✨</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var canvas = document.getElementById('fx');
+      var ctx = canvas.getContext('2d');
+      var w = 0, h = 0;
+      var stars = [];
+      var particles = [];
+      var rockets = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        stars = [];
+        for (var i = 0; i < 120; i++) {
+          stars.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: Math.random() * 1.6 + 0.3,
+            p: Math.random() * Math.PI * 2
+          });
+        }
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      var palette = ['#fef08a', '#facc15', '#fbcfe8', '#f472b6', '#ffffff', '#fed7aa'];
+
+      function explode(x, y, count) {
+        var c1 = palette[Math.floor(Math.random() * palette.length)];
+        var c2 = palette[Math.floor(Math.random() * palette.length)];
+        for (var i = 0; i < count; i++) {
+          var ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+          var spd = 1.6 + Math.random() * 4.8;
+          particles.push({
+            x: x,
+            y: y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 1,
+            decay: 0.012 + Math.random() * 0.012,
+            r: 1.6 + Math.random() * 2.4,
+            color: i % 2 === 0 ? c1 : c2
+          });
+        }
+      }
+
+      function launchRocket(tx) {
+        rockets.push({
+          x: tx !== undefined ? tx : w * (0.15 + Math.random() * 0.7),
+          y: h + 10,
+          vx: (Math.random() - 0.5) * 1.2,
+          vy: -(8.5 + Math.random() * 3.8),
+          targetY: h * (0.14 + Math.random() * 0.34),
+          color: palette[Math.floor(Math.random() * palette.length)]
+        });
+      }
+
+      setInterval(function () {
+        if (rockets.length < 4) launchRocket();
+      }, 1500);
+
+      function loop(now) {
+        var t = now / 1000;
+        ctx.fillStyle = 'rgba(11, 14, 38, 0.28)';
+        ctx.fillRect(0, 0, w, h);
+
+        for (var i = 0; i < stars.length; i++) {
+          var s = stars[i];
+          var a = 0.22 + 0.58 * (0.5 + 0.5 * Math.sin(t * 2 + s.p));
+          ctx.fillStyle = 'rgba(255,255,255,' + a.toFixed(2) + ')';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (var r = rockets.length - 1; r >= 0; r--) {
+          var rk = rockets[r];
+          rk.x += rk.vx;
+          rk.y += rk.vy;
+          rk.vy += 0.08;
+          ctx.fillStyle = rk.color;
+          ctx.beginPath();
+          ctx.arc(rk.x, rk.y, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          if (rk.y <= rk.targetY || rk.vy >= 0) {
+            explode(rk.x, rk.y, 46);
+            rockets.splice(r, 1);
+          }
+        }
+
+        for (var p = particles.length - 1; p >= 0; p--) {
+          var pt = particles[p];
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.vx *= 0.96;
+          pt.vy = pt.vy * 0.96 + 0.06;
+          pt.life -= pt.decay;
+          if (pt.life <= 0) { particles.splice(p, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = pt.life;
+          ctx.fillStyle = pt.color;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      // نزول الرسالة بنعومة قبل التلات أمنيات
+      setTimeout(function () {
+        document.getElementById('love-letter').classList.add('show');
+      }, 450);
+
+      // العد التنازلي لـ 2027
+      var target = new Date('2027-01-01T00:00:00').getTime();
+      var hrsEl = document.getElementById('hrs');
+      var minsEl = document.getElementById('mins');
+      var secsEl = document.getElementById('secs');
+      var cdEl = document.getElementById('countdown');
+      var bannerEl = document.getElementById('celebrate-banner');
+      var celebratedNewYear = false;
+
+      function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+      function updateCountdown() {
+        var diff = target - Date.now();
+        if (diff <= 0) {
+          cdEl.style.display = 'none';
+          bannerEl.classList.add('show');
+          if (!celebratedNewYear) {
+            celebratedNewYear = true;
+            for (var i = 0; i < 6; i++) {
+              setTimeout(function () { launchRocket(); }, i * 240);
+            }
+          }
+          return;
+        }
+        var totalSec = Math.floor(diff / 1000);
+        var hLeft = Math.floor(totalSec / 3600);
+        var mLeft = Math.floor((totalSec % 3600) / 60);
+        var sLeft = totalSec % 60;
+        hrsEl.textContent = pad(hLeft);
+        minsEl.textContent = pad(mLeft);
+        secsEl.textContent = pad(sLeft);
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      // أمنيات 2027
+      var wishTexts = {
+        '1': 'يا رب ضحكتك تفضل منورة أيامي طول 2027، ومتغيبش عن وشك أبداً 🌸',
+        '2': 'أمنيتي ليكي إن قلبك يرتاح ويفرح بكل حاجة حلوة تستاهليها يا سيرا 🤍',
+        '3': 'وعدي ليكي في السنة الجديدة إني أفضل جنبك، أسمعك أكتر، وأحافظ على زعلك قبل فرحك 💛'
+      };
+      var wishBtns = document.querySelectorAll('.wish-btn');
+      var wishBox = document.getElementById('wish-box');
+      wishBtns.forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          wishBtns.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          wishBox.textContent = wishTexts[btn.getAttribute('data-wish')];
+          explode(e.clientX || w * 0.5, e.clientY || h * 0.4, 38);
+        });
+      });
+
+      document.getElementById('spark-btn').addEventListener('click', function (e) {
+        e.stopPropagation();
+        for (var i = 0; i < 5; i++) {
+          setTimeout(function () { launchRocket(); }, i * 180);
+        }
+      });
+
+      document.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('button')) return;
+        explode(e.clientX, e.clientY, 44);
+      });
+    })();
+  </script>
+</body>
+</html>
